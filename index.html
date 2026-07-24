@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>植物大戰殭屍：可融合版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ===================== 開始畫面 ===================== -->
+  <section id="screen-title" class="screen active">
+    <div class="title-wrap">
+      <div class="title-badge">單機塔防・植物融合系統</div>
+      <h1 class="game-title">植物大戰殭屍<span class="title-sub">可融合版</span></h1>
+      <p class="title-tag">收集陽光・種下希望・融合出前所未見的力量</p>
+      <div class="title-buttons">
+        <button class="btn btn-primary" id="btn-goto-levels">開始遊戲</button>
+        <button class="btn btn-secondary" id="btn-goto-lab">融合圖鑑</button>
+        <button class="btn btn-secondary" id="btn-goto-almanac">植物 / 殭屍圖鑑</button>
+      </div>
+    </div>
+    <div class="title-decor" aria-hidden="true">
+      <span class="decor-plant">🌻</span><span class="decor-plant">🌱</span><span class="decor-zombie">🧟</span>
+    </div>
+  </section>
+
+  <!-- ===================== 關卡選擇 ===================== -->
+  <section id="screen-levels" class="screen">
+    <header class="sub-header">
+      <button class="btn btn-ghost" data-goto="screen-title">← 返回主選單</button>
+      <h2>選擇關卡</h2>
+      <span class="sun-badge">☀️ <span id="meta-sun">0</span></span>
+    </header>
+    <div id="level-grid" class="level-grid"></div>
+  </section>
+
+  <!-- ===================== 融合實驗室 ===================== -->
+  <section id="screen-lab" class="screen">
+    <header class="sub-header">
+      <button class="btn btn-ghost" data-goto="screen-title">← 返回主選單</button>
+      <h2>植物融合實驗室</h2>
+      <span class="sun-badge">☀️ <span id="lab-sun">0</span></span>
+    </header>
+    <p class="lab-hint">選擇兩株已解鎖的植物進行融合，融合成功即可在關卡中使用新植物！</p>
+    <div class="lab-body">
+      <div class="lab-pickers">
+        <div class="lab-slot" id="lab-slot-a">
+          <div class="lab-slot-label">植物 A</div>
+          <div class="lab-slot-card empty">尚未選擇</div>
+        </div>
+        <div class="lab-plus">＋</div>
+        <div class="lab-slot" id="lab-slot-b">
+          <div class="lab-slot-label">植物 B</div>
+          <div class="lab-slot-card empty">尚未選擇</div>
+        </div>
+        <div class="lab-arrow">→</div>
+        <div class="lab-slot" id="lab-slot-result">
+          <div class="lab-slot-label">融合結果</div>
+          <div class="lab-slot-card empty">？？？</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" id="btn-fuse">開始融合</button>
+      <div id="lab-pool" class="lab-pool"></div>
+    </div>
+  </section>
+
+  <!-- ===================== 圖鑑 ===================== -->
+  <section id="screen-almanac" class="screen">
+    <header class="sub-header">
+      <button class="btn btn-ghost" data-goto="screen-title">← 返回主選單</button>
+      <h2>圖鑑</h2>
+    </header>
+    <div class="almanac-tabs">
+      <button class="tab-btn active" data-tab="plants">植物</button>
+      <button class="tab-btn" data-tab="zombies">殭屍</button>
+      <button class="tab-btn" data-tab="fusions">融合植物</button>
+    </div>
+    <div id="almanac-body" class="almanac-body"></div>
+  </section>
+
+  <!-- ===================== 遊戲主畫面 ===================== -->
+  <section id="screen-game" class="screen">
+    <header id="hud" class="hud">
+      <div class="hud-left">
+        <button class="btn btn-ghost btn-small" id="btn-pause">⏸ 暫停</button>
+        <span class="hud-level-name" id="hud-level-name">關卡 1</span>
+      </div>
+      <div class="hud-center" id="seedbank"></div>
+      <div class="hud-right">
+        <span class="sun-badge">☀️ <span id="hud-sun">50</span></span>
+        <div class="wave-track"><div class="wave-fill" id="wave-fill"></div></div>
+      </div>
+    </header>
+
+    <div id="lawn-wrap">
+      <div id="lawn" class="lawn"></div>
+      <div id="fx-layer" class="fx-layer"></div>
+    </div>
+
+    <div id="shovel-bar">
+      <button class="tool-btn" id="btn-shovel" title="鏟子：移除植物">🧹 鏟子</button>
+    </div>
+  </section>
+
+  <!-- ===================== 覆蓋層：暫停 / 結算 ===================== -->
+  <div id="overlay-pause" class="overlay hidden">
+    <div class="overlay-card">
+      <h2>遊戲暫停</h2>
+      <button class="btn btn-primary" id="btn-resume">繼續遊戲</button>
+      <button class="btn btn-secondary" id="btn-restart">重新開始</button>
+      <button class="btn btn-secondary" id="btn-quit">回到選單</button>
+    </div>
+  </div>
+
+  <div id="overlay-win" class="overlay hidden">
+    <div class="overlay-card win-card">
+      <h2>🌞 你保住了草坪！</h2>
+      <p id="win-reward"></p>
+      <button class="btn btn-primary" id="btn-win-next">下一關</button>
+      <button class="btn btn-secondary" id="btn-win-menu">回到選單</button>
+    </div>
+  </div>
+
+  <div id="overlay-lose" class="overlay hidden">
+    <div class="overlay-card lose-card">
+      <h2>🧟 殭屍吃掉了你的腦……</h2>
+      <p>草坪已被攻陷，再試一次吧！</p>
+      <button class="btn btn-primary" id="btn-lose-retry">再試一次</button>
+      <button class="btn btn-secondary" id="btn-lose-menu">回到選單</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
